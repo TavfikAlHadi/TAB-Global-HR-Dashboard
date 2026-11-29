@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn } from "@/app/actions";
+import { DEMO } from "@/lib/demo";
 
 async function SignInError({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
   const { error } = await searchParams;
@@ -20,10 +21,12 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
         <Suspense><SignInError searchParams={searchParams} /></Suspense>
         <form action={signIn} className="flex w-full flex-col gap-3 text-left">
-          <label className="flex flex-col gap-1.5 text-sm font-medium">
-            Email
-            <Input name="email" type="email" autoComplete="username" required />
-          </label>
+          {!DEMO && (
+            <label className="flex flex-col gap-1.5 text-sm font-medium">
+              Email
+              <Input name="email" type="email" autoComplete="username" required />
+            </label>
+          )}
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             Password
             <Input name="password" type="password" autoComplete="current-password" required />

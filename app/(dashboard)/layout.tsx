@@ -3,6 +3,7 @@ import { Sidebar } from "@/components/sidebar";
 import { Filters, QuickActions } from "@/components/topbar-controls";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DEMO } from "@/lib/demo";
 import { signOut } from "@/app/actions";
 import { currentRole, canViewAll, canEditSops } from "@/lib/role";
 
@@ -11,7 +12,7 @@ async function RoleControls() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {canViewAll(role) && <QuickActions canEditSops={canEditSops(role)} />}
-      {process.env.DEMO_MODE !== "true" && (
+      {(!DEMO || process.env.DEMO_PASSWORD) && (
         <form action={signOut}>
           <Button type="submit" variant="ghost" size="lg" className="px-3.5"><LogOut aria-hidden /> Sign out</Button>
         </form>

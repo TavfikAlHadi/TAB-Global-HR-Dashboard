@@ -1,14 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { DEMO, demoToken } from "@/lib/demo";
 
 const PUBLIC = ["/login", "/auth/callback"];
 
 // Refreshes the Supabase session cookie and sends signed-out visitors to /login.
 // Pages re-check identity server-side (lib/role.ts); this is the first gate, not the only one.
 export async function proxy(req: NextRequest) {
-  // Demo mode (DEMO_MODE=true): no sign-in. Never set this on a real deployment.
-  if (process.env.DEMO_MODE === "true") {
-    return req.nextUrl.pathname === "/login" ? NextResponse.redirect(new URL("/", req.url)) : NextResponse.next();
+  // Demo mode (DEMO_MODE=true): no Supabase sign-in; optional shared DEMO_PASSWORD gate. Never use for real data access.
+  if (DEMO) {
+    const token = await demoToken();
+    const ok = !token || req.cookies.get("demo_auth")?.value === token;
+    const onLogin = req.nextUrl.pathname === "/login";
+    if (!ok && !onLogin) return NextResponse.redirect(new URL("/login", req.url));
+    if (ok && onLogin) return NextResponse.redirect(new URL("/", req.url));
+    return NextResponse.next();
   }
   let res = NextResponse.next({ request: req });
   const cacheHeaders: Record<string, string> = {}; // supplied on the first setAll only; re-applied whenever res is rebuilt
