@@ -11,9 +11,11 @@ async function RoleControls() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       {canViewAll(role) && <QuickActions canEditSops={canEditSops(role)} />}
-      <form action={signOut}>
-        <Button type="submit" variant="ghost" size="lg" className="px-3.5"><LogOut aria-hidden /> Sign out</Button>
-      </form>
+      {process.env.DEMO_MODE !== "true" && (
+        <form action={signOut}>
+          <Button type="submit" variant="ghost" size="lg" className="px-3.5"><LogOut aria-hidden /> Sign out</Button>
+        </form>
+      )}
     </div>
   );
 }

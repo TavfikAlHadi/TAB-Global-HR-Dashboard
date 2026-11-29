@@ -9,7 +9,9 @@ export const db = cache(() => {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_ANON_KEY;
   if (!url || !key) throw new Error("SUPABASE_URL / SUPABASE_ANON_KEY are not set");
-  return createServerClient(url, key, {
+  // Demo mode: service-role key bypasses RLS so the dashboard works without a session. Local/demo only.
+  const demoKey = process.env.DEMO_MODE === "true" ? process.env.SUPABASE_SERVICE_ROLE_KEY : undefined;
+  return createServerClient(url, demoKey ?? key, {
     cookies: {
       getAll: async () => (await cookies()).getAll(),
       setAll: async (list) => {
